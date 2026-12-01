@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 9.01 - Pagination</title>
+
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>9.01 - Pagination</h1>
+  <p>Combined demo: every feature except virtual DOM, driven by pagination.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<div class="lesson-controls">
+  <button data-act="adults">Age &gt;= 30</button>
+  <button data-act="reds">Colour = red</button>
+  <button data-act="clear">Clear filters</button>
+  <button data-act="add">Add row on top</button>
+  <button data-act="del">Delete selected</button>
+  <button data-act="count">Log selection</button>
+</div>
+
+<main class="demo-full">
+  <section class="pane pane--mine">
+    <div class="pane-label">new MyTable("#mine", config)</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+</main>
+
+<script src="../../shared/data.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+const config = {
+  data: DATA.large,
+  layout: "fitColumns",
+  height: "100%",
+
+  // --- 03 sorting ---
+  initialSort: [{ column: "age", dir: "desc" }],
+
+  // --- 06 selection & row API ---
+  index: "id",
+  selectableRows: true,
+
+  // --- 07 pagination ---
+  pagination: true,
+  paginationSize: 20,
+  paginationCounter: "rows",
+
+  // --- 05 editing callback ---
+  cellEdited(cell) {
+    console.log("cellEdited", cell.getField(), cell.getOldValue(), "→", cell.getValue());
+  },
+
+  columns: [
+    { title: "#", field: "id", width: 70, sorter: "number" },
+
+    { title: "Name", field: "name", sorter: "string", widthGrow: 2,
+      headerFilter: "input",
+      editor: "input" },
+
+    { title: "Age", field: "age", width: 110, hozAlign: "right",
+      sorter: "number",
+      headerFilter: "number", headerFilterFunc: ">=",
+      editor: "number", editorParams: { min: 0, max: 120, step: 1 } },
+
+    { title: "Colour", field: "color", width: 150,
+      headerFilter: "select",
+      headerFilterParams: { values: ["", "red", "green", "blue", "orange", "purple"] },
+      editor: "list",
+      editorParams: { values: ["red", "green", "blue", "orange", "purple"] } },
+
+    { title: "Salary", field: "salary", width: 130, hozAlign: "right",
+      sorter: "number",
+      formatter: "money", formatterParams: { symbol: "$", precision: 0 } },
+
+    { title: "Progress", field: "progress",
+      formatter: "progress",
+      formatterParams: { min: 0, max: 100, color: ["#ef4444", "#f59e0b", "#16a34a"] } },
+
+    { title: "Rating", field: "rating", width: 120, hozAlign: "center",
+      formatter: "star", formatterParams: { stars: 5 } },
+
+    { title: "Passed", field: "passed", width: 110, hozAlign: "center",
+      sorter: "boolean",
+      formatter: "tickCross",
+      headerFilter: "tickCross",
+      headerFilterEmptyCheck: (v) => v === null,
+      editor: "tickCross" },
+
+    { title: "Initials", field: "name", width: 90, hozAlign: "center",
+      formatter: function (cell) {
+        return cell.getValue().split(" ").map((p) => p[0]).join("");
+      } },
+  ],
+};
+
+const myTable = new MyTable("#mine", config);
+
+// --- 06 event bus ---
+myTable.on("rowClick",            (row)  => console.log("rowClick", row));
+myTable.on("rowSelectionChanged", (data) => console.log("rowSelectionChanged", data.length, "selected"));
+myTable.on("dataChanged",         (data) => console.log("dataChanged", data.length, "rows"));
+
+// --- 04 + 06 button handlers ---
+document.querySelector(".lesson-controls").addEventListener("click", (e) => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  switch (act) {
+    case "adults": myTable.setFilter("age", ">=", 30); break;
+    case "reds":   myTable.setFilter("color", "=", "red"); break;
+    case "clear":  myTable.clearFilter(); break;
+    case "add":
+      myTable.addRow(
+        { id: Date.now(), name: "New Person", age: 30, color: "blue",
+          salary: 50000, progress: 50, rating: 3, passed: true },
+        true
+      );
+      break;
+    case "del":
+      myTable.getSelectedData().forEach((r) => myTable.deleteRow(r.id));
+      break;
+    case "count":
+      console.log("selection:", myTable.getSelectedData());
+      break;
+  }
+});
+</script>
+
+</body>
+</html>

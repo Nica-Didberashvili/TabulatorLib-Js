@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 05 - Editing</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>05 - Editing</h1>
+  <p>Editable cells: swap the cell for an input, validate, commit, repaint.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>editor:'input' / 'number' / 'list' / 'tickCross' mounted on click</li>
+        <li>commit on Enter or blur, cancel on Escape</li>
+        <li>write the value back into the underlying row object</li>
+        <li>cellEdited callback firing with the changed cell</li>
+        <li>columns without an editor stay read-only</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.small,
+    layout: "fitColumns",
+
+    columns: [
+      { title: "Name",   field: "name",   widthGrow: 2, editor: "input" },
+      //  editor = what replaces the cell content when you click into it.
+      //  "input" = a text box. Enter or blur commits, Escape cancels.
+      //  A column with NO editor stays read-only - that is the default.
+
+      { title: "Age",    field: "age",    width: 110, hozAlign: "right", editor: "number",
+        editorParams: { min: 0, max: 120, step: 1 } },
+      //  "number" = <input type=number>. editorParams are the constraints
+      //  handed to it: min / max bounds and the arrow-key step.
+
+      { title: "Colour", field: "color",  width: 150, editor: "list",
+        editorParams: { values: ["red", "green", "blue", "orange", "purple"] } },
+      //  "list" = a dropdown of allowed values.
+
+      { title: "Passed", field: "passed", width: 110, hozAlign: "center",
+        formatter: "tickCross", editor: "tickCross" },
+      //  formatter and editor are two different jobs on the same column:
+      //  formatter = how the value LOOKS while resting,
+      //  editor    = how you CHANGE it. Here both are the tick/cross flavour.
+    ],
+
+    // Committing writes the new value back into the row object in the data array, then
+    // re-renders just that cell. Check it: edit a name, then run
+    // tabTable.getData() in the console and look at the underlying record.
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

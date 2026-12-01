@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 07 - Pagination</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>07 - Pagination</h1>
+  <p>Slice the dataset into pages and drive it from a footer control.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>page slice = rows.slice((page-1)*size, page*size), applied AFTER sort+filter</li>
+        <li>a footer with first/prev/numbers/next/last and a disabled state at the edges</li>
+        <li>paginationCounter text: 'Showing 1-10 of 120 rows'</li>
+        <li>changing the sort or filter resets to page 1</li>
+        <li>setPage(n) clamped to the valid range</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.medium,   // 120 rows -> 12 pages at 10 per page
+    layout: "fitColumns",
+    height: "100%",
+
+    pagination: true,
+    //   ^ switches on the footer control and makes the body show one slice of
+    //     the rows instead of all of them.
+
+    paginationSize: 10,
+    //   ^ rows per page.
+
+    paginationCounter: "rows",
+    //   ^ the summary text in the footer. "rows" -> "Showing 1-10 of 120 rows",
+    //     "pages" -> "Showing page 1 of 12".
+
+    columns: [
+      { title: "#",      field: "id",     width: 70,  sorter: "number" },
+      { title: "Name",   field: "name",   widthGrow: 2 },
+      { title: "Age",    field: "age",    width: 100, hozAlign: "right", sorter: "number" },
+      { title: "Salary", field: "salary", width: 130, hozAlign: "right", sorter: "number",
+        formatter: "money", formatterParams: { symbol: "$", precision: 0 } },
+    ],
+
+    // Order matters: filter -> sort -> THEN slice the page. Sorting page 2 must
+    // re-sort all 120 rows and show the new page 2, not just reorder the 10 rows
+    // you can see. Sort a column here and watch which rows arrive.
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

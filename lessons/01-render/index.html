@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 01 - Render</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>01 - Render</h1>
+  <p>Columns + rows on screen. No sorting, no formatting, no interaction.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>read config.columns and draw a header cell per column</li>
+        <li>read config.data and draw a row per record, a cell per column</li>
+        <li>show config.placeholder when data is empty</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    // ---- table options ------------------------------------------------------
+    data: DATA.small,
+    //   ^ array of plain objects. One object = one row. Nothing is copied or
+    //     wrapped for you: your library decides whether to keep a reference.
+
+    layout: "fitColumns",
+    //   ^ width strategy. "fitColumns" = columns stretch to exactly fill the
+    //     table width. "fitData" = every column is only as wide as its content
+    //     and the table can overflow horizontally.
+
+    placeholder: "No Data Available",
+    //   ^ what the body shows when data is an empty array.
+
+    // ---- columns: array order = left-to-right order on screen ---------------
+    columns: [
+      { title: "Name",   field: "name",  widthGrow: 2 },
+      //  title     = text drawn in the header cell
+      //  field     = key read off each row object -> row["name"]
+      //  widthGrow = share of the LEFTOVER width once fixed widths are taken.
+      //              Here Name gets 2 shares, Colour 1 -> Name is twice as wide.
+
+      { title: "Age",    field: "age",   width: 90,  hozAlign: "right" },
+      //  width     = fixed pixel width; excluded from the widthGrow split
+      //  hozAlign  = horizontal text alignment, "left" | "center" | "right".
+      //              Numbers read better right-aligned.
+
+      { title: "Colour", field: "color" },
+      //  no width and no widthGrow -> widthGrow defaults to 1
+
+      { title: "DOB",    field: "dob",   width: 130 },
+    ],
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

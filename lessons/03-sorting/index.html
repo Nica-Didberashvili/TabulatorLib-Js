@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 03 - Sorting</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>03 - Sorting</h1>
+  <p>Click a header to sort. Toggle asc/desc/none, per-column sorter types.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>headerSort:true -> click handler that sets { field, dir } and repaints</li>
+        <li>sorter types: string / number / boolean, plus custom comparator functions</li>
+        <li>an arrow in the sorted header showing the direction</li>
+        <li>initialSort applied before the first paint</li>
+        <li>headerSort:false columns must stay unclickable</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.medium,   // 120 rows, so sorting is actually visible
+
+    layout: "fitColumns",
+
+    height: "100%",
+    //   ^ giving the table a height makes the BODY scroll internally while the
+    //     header stays put. Without it the whole page scrolls and the header
+    //     slides away. Any CSS length works: "400px", "100%", "60vh".
+
+    initialSort: [{ column: "age", dir: "desc" }],
+    //   ^ sort applied once, before the first paint. An ARRAY because sorts
+    //     stack: the first entry is the primary sort, later ones break ties.
+    //     column = the column's field, dir = "asc" | "desc".
+
+    columns: [
+      { title: "#",      field: "id",     width: 70,  sorter: "number", headerSort: false },
+      //  headerSort: false = this header is NOT clickable. Default is true.
+      //  (sorter is still declared here; it would matter if you sorted the
+      //   column programmatically.)
+
+      { title: "Name",   field: "name",   sorter: "string", widthGrow: 2 },
+      //  sorter = how two values of this column are compared.
+      //    "string"  -> locale-aware text compare
+      //    "number"  -> numeric compare ("10" must not land before "9")
+      //    "boolean" -> false before true
+      //  It can also be a function(a, b) returning <0 / 0 / >0.
+
+      { title: "Age",    field: "age",    width: 100, sorter: "number", hozAlign: "right" },
+
+      { title: "Salary", field: "salary", width: 130, sorter: "number", hozAlign: "right",
+        formatter: "money", formatterParams: { symbol: "$", precision: 0 } },
+      //  the sorter reads the RAW value (64000), not the formatted one
+      //  ("$64,000") - sorting formatted text would be alphabetical and wrong.
+
+      { title: "Passed", field: "passed", width: 100, sorter: "boolean",
+        formatter: "tickCross", hozAlign: "center" },
+    ],
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

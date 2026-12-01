@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 02 - Formatters & column sizing</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>02 - Formatters & column sizing</h1>
+  <p>The same data, rendered through per-column formatters and width rules.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>built-in formatters: money, progress, tickCross, star</li>
+        <li>function formatters receiving a cell object with getValue() / getData()</li>
+        <li>layout:'fitColumns' - fixed widths honoured, the rest share the remainder by widthGrow</li>
+        <li>hozAlign applied to header and body cells alike</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.small,
+    layout: "fitColumns",
+
+    columns: [
+      { title: "Name",     field: "name",     widthGrow: 2 },
+
+      { title: "Salary",   field: "salary",   width: 130, hozAlign: "right",
+        formatter: "money", formatterParams: { symbol: "$", precision: 0 } },
+      //  formatter       = how the raw value becomes cell content. A STRING
+      //                    names a built-in; a FUNCTION is your own (see below).
+      //                    "money" -> 64000 becomes $64,000
+      //  formatterParams = extra options handed to that formatter.
+      //                    symbol    = currency prefix
+      //                    precision = decimal places (0 = whole numbers)
+
+      { title: "Progress", field: "progress", formatter: "progress",
+        formatterParams: { min: 0, max: 100, color: ["#ef4444", "#f59e0b", "#16a34a"] } },
+      //  "progress" -> draws a bar instead of a number.
+      //    min / max = value range mapped onto 0-100% bar width
+      //    color     = array interpolated across that range: low = red,
+      //                middle = amber, high = green.
+
+      { title: "Rating",   field: "rating",   width: 120, formatter: "star",
+        formatterParams: { stars: 5 }, hozAlign: "center" },
+      //  "star" -> value 3 becomes 3 filled stars out of formatterParams.stars
+
+      { title: "Passed",   field: "passed",   width: 90,  formatter: "tickCross",
+        hozAlign: "center" },
+      //  "tickCross" -> truthy renders a tick, falsy renders a cross
+
+      { title: "Initials", field: "name",     width: 90,  hozAlign: "center",
+        formatter: function (cell) {
+          return cell.getValue().split(" ").map((p) => p[0]).join("");
+        } },
+      //  FUNCTION formatter. It is handed a "cell" object - not the raw value -
+      //  so it can also reach the whole record via cell.getData(). Whatever it
+      //  returns (string or DOM node) becomes the cell content.
+      //  Note two columns can share the same field; field is not an id.
+    ],
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

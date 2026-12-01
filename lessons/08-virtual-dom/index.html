@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 08 - Virtual DOM (10 000 rows)</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>08 - Virtual DOM (10 000 rows)</h1>
+  <p>The finale: render only what fits on screen and keep scrolling smooth.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>fixed row height -> total height = rows.length * rowHeight on a spacer element</li>
+        <li>on scroll, compute firstVisible = floor(scrollTop / rowHeight) and render a window plus buffer</li>
+        <li>recycle row nodes instead of rebuilding them; translate the rendered block into place</li>
+        <li>keep sort/filter working on the full dataset, not just the visible window</li>
+        <li>compare node counts: inspect both panes in devtools - the DOM should stay ~30 rows</li>
+  </ul>
+</details>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.large,   // 10 000 rows
+
+    layout: "fitColumns",
+
+    height: "100%",
+    //   ^ MANDATORY for virtual rendering. The table has to know how tall its
+    //     viewport is to work out which rows fall inside it. No height = no
+    //     scroll container = nothing to virtualise.
+
+    renderVertical: "virtual",
+    //   ^ "virtual" = only the rows near the viewport exist in the DOM; the
+    //     rest are represented by empty space above and below.
+    //     "basic" = render all 10 000 <div>s and watch the tab crawl.
+
+    rowHeight: 30,
+    //   ^ a FIXED row height in pixels. This is what makes the maths cheap:
+    //     total height   = rows.length * rowHeight
+    //     first visible  = floor(scrollTop / rowHeight)
+    //     Variable-height rows mean measuring every row, which is a much harder
+    //     problem - that is why virtualised tables pin the height.
+
+    columns: [
+      { title: "#",      field: "id",     width: 90,  sorter: "number" },
+      { title: "Name",   field: "name",   widthGrow: 2 },
+      { title: "Age",    field: "age",    width: 100, hozAlign: "right", sorter: "number" },
+      { title: "Colour", field: "color",  width: 130 },
+      { title: "Salary", field: "salary", width: 140, hozAlign: "right", sorter: "number",
+        formatter: "money", formatterParams: { symbol: "$", precision: 0 } },
+    ],
+
+    // Proof it works: right-click a row in the reference pane -> Inspect, and
+    // count the row elements while scrolling. It stays around 30, never 10 000.
+    // Sorting still has to run over the full 10 000 - only the RENDERING is
+    // windowed, not the data.
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+</script>
+
+</body>
+</html>

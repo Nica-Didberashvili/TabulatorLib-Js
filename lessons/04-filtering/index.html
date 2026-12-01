@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 04 - Filtering</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>04 - Filtering</h1>
+  <p>Header filter inputs plus a programmatic filter API.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>headerFilter:'input' -> a text box in the header, filtering as you type</li>
+        <li>headerFilter:'number' with headerFilterFunc:'>=' for numeric comparisons</li>
+        <li>headerFilter:'select' driven by headerFilterParams.values</li>
+        <li>setFilter(field, type, value) / clearFilter() called from the buttons above</li>
+        <li>filters compose: several active filters must all pass</li>
+  </ul>
+</details>
+
+    <div class="lesson-controls">
+      <button data-act="adults">Age >= 30</button>
+      <button data-act="reds">Colour = red</button>
+      <button data-act="clear">Clear</button>
+    </div>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.medium,
+    layout: "fitColumns",
+    height: "100%",
+
+    columns: [
+      { title: "Name",   field: "name",  widthGrow: 2, headerFilter: "input" },
+      //  headerFilter = puts an editor in the header cell and filters the rows
+      //  as it changes. "input" = free text, matched as a case-insensitive
+      //  "contains" by default.
+
+      { title: "Age",    field: "age",   width: 110, hozAlign: "right",
+        headerFilter: "number", headerFilterFunc: ">=" },
+      //  "number" = a number input.
+      //  headerFilterFunc = the comparison used against the typed value:
+      //  "=", "!=", "<", "<=", ">", ">=", "like", "in". Here typing 30 keeps
+      //  every row whose age is 30 or more.
+
+      { title: "Colour", field: "color", width: 140, headerFilter: "select",
+        headerFilterParams: { values: ["", "red", "green", "blue", "orange", "purple"] } },
+      //  "select" = a dropdown. headerFilterParams.values lists the options;
+      //  the leading "" is the "no filter" choice.
+
+      { title: "Passed", field: "passed", width: 110, formatter: "tickCross",
+        hozAlign: "center", headerFilter: "tickCross",
+        headerFilterEmptyCheck: (v) => v === null },
+      //  a tri-state tick: true / false / null.
+      //  headerFilterEmptyCheck tells the table which value means "filter off" -
+      //  without it, filtering on false would look empty and be ignored.
+    ],
+
+    // Filters COMPOSE: several active header filters must all pass, and they
+    // combine with anything set via setFilter() from the buttons above.
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+
+    // the buttons above drive BOTH tables with the same calls
+    document.querySelector(".lesson-controls").addEventListener("click", (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      switch (act) {
+        case "adults":
+          if (myTable) { try { myTable.setFilter("age", ">=", 30); } catch (err) { console.error(err); } }
+          tabTable.setFilter("age", ">=", 30);
+          break;
+        case "reds":
+          if (myTable) { try { myTable.setFilter("color", "=", "red"); } catch (err) { console.error(err); } }
+          tabTable.setFilter("color", "=", "red");
+          break;
+        case "clear":
+          if (myTable) { try { myTable.clearFilter(); } catch (err) { console.error(err); } }
+          tabTable.clearFilter();
+          break;
+      }
+    });
+</script>
+
+</body>
+</html>

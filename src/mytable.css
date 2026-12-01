@@ -1,0 +1,253 @@
+/* Styles for MyTable - yours to write. */
+
+.my-table {
+    border: 1px solid #999;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.container {
+    background-color: #f7f7f7;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.header-row {
+    display: flex;
+    min-height: 29px;
+    background-color: #e6e6e6;
+    color: #555;
+    font-weight: 700;
+    border-bottom: 1px solid #999;
+    flex-shrink: 0;
+    top: 0;
+    z-index: 10;
+    width: 100%;
+}
+
+.header-cell,
+.table-cell {
+    padding: 4px 8px;
+    border-right: 1px solid #999;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.header-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #e6e6e6;
+}
+
+.header-cell:hover {
+    background-color: #c7c7c7;
+}
+
+.table-cell {
+    position: relative;
+    border-right: 1px solid #999;
+    flex: 1 1 0;
+    min-width: 0;
+    box-sizing: border-box;
+    color: #333;
+    background-color: inherit;
+}
+
+.header-cell:last-child,
+.table-cell:last-child {
+    border-right: none;
+}
+
+.table-scroll-wrapper {
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #fff;
+    border-top: none;
+    scrollbar-width: auto;
+    scrollbar-color: #888 #fff;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar {
+    width: 18px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-track {
+    background: #e6e6e6;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: #c8c8c8;
+    min-height: 30px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #b8b8b8;
+}
+
+.tbody {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+}
+
+.table-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 29px;
+}
+
+.table-row:last-child {
+    border-bottom: none;
+}
+
+.table-row:nth-child(even) {
+    background: #efefef;
+}
+
+.table-row:nth-child(odd) {
+    background-color: #fff;
+}
+
+.table-row:hover {
+    background-color: #bfbfbf;
+}
+
+.pane-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.pane-body #mine,
+.pane-body #theirs {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #f7f7f7;
+}
+
+#mine {
+    background-color: #f7f7f7;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.corner-cell {
+    box-sizing: border-box;
+    background-color: #e6e6e6;
+    border-bottom: 1px solid #999;
+    border-left: 1px solid #999;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: 29px;
+}
+
+.has-scrollbar .table-row .table-cell:last-child {
+    border-right: 1px solid #999;
+}
+
+.cell-editor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    border: 1px solid #1D68CD;
+    background: inherit;
+    font: inherit;
+    padding: 4px 8px;
+    margin: 0;
+    outline: none;
+    border-radius: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: textfield;
+}
+
+.table-cell.is-editing .cell-inner { visibility: hidden; }
+
+.cell-editor[type="number"] {
+    appearance: none;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+}
+
+.cell-editor[type="checkbox"] {
+    width: auto;
+    height: auto;
+    border: none;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+}
+
+select.cell-editor {
+    background: #fff;
+}
+
+.table-row.is-selected {
+    background: #d6e9ff !important;
+}
+
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: #e6e6e6;
+    border-top: 1px solid #999;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #555;
+    min-height: 30px;
+    box-sizing: border-box;
+}
+
+.pager {
+    display: flex;
+    gap: 2px;
+}
+
+.pager button {
+    display: inline-block;
+    margin: 0 2px;
+    padding: 2px 5px;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.pager button:hover:not(:disabled) {
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff
+}
+
+.pager button.is-active {
+    color: #d00;
+}

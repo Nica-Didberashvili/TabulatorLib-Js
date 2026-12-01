@@ -1,0 +1,120 @@
+/* Layout shared by every lesson page: header + two stacked panes. */
+:root {
+  --pane-gap: 0px;
+  --border: #d8dce3;
+  --bg: #f6f7f9;
+  --ink: #1d2330;
+  --muted: #6b7280;
+  --mine: #2563eb;
+  --theirs: #16a34a;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-head {
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: none;
+}
+.lesson-head h1 { font-size: 15px; margin: 0; }
+.lesson-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.lesson-head a { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+/* The horizontal split: two full-width panes, one above the other. */
+.split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--pane-gap);
+}
+/* add class="split split--vertical" on <main> to compare side by side instead */
+.split--vertical {
+  grid-template-rows: none;
+  grid-template-columns: 1fr 1fr;
+}
+
+.pane {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-top: 1px solid var(--border);
+}
+.pane > .pane-label {
+  flex: none;
+  font: 600 11px/1 ui-monospace, Consolas, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  color: #fff;
+}
+.pane--mine   > .pane-label { background: var(--mine); }
+.pane--theirs > .pane-label { background: var(--theirs); }
+
+.pane-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+}
+
+.lesson-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed #dc2626;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #991b1b;
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.lesson-brief {
+  flex: none;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.lesson-brief summary { cursor: pointer; color: var(--muted); }
+.lesson-brief ul { margin: 8px 0 4px; padding-left: 20px; }
+.lesson-brief li { margin: 3px 0; }
+
+.lesson-controls {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.lesson-controls button {
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+.lesson-controls button:hover { border-color: var(--mine); color: var(--mine); }
+
+/* the two table mount points fill their pane */
+#mine, #theirs { height: 100%; }

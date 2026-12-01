@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>MyTable lab</title>
+        <link rel="stylesheet" href="shared/lesson.css" />
+        <style>
+            body {
+                display: block;
+                padding: 32px 24px 60px;
+            }
+            .wrap {
+                max-width: 780px;
+                margin: 0 auto;
+            }
+            h1 {
+                font-size: 22px;
+                margin: 0 0 6px;
+            }
+            .lede {
+                color: var(--muted);
+                margin: 0 0 26px;
+            }
+            .card {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                padding: 14px 16px;
+                margin-bottom: 8px;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                text-decoration: none;
+                color: inherit;
+            }
+            .card:hover {
+                border-color: var(--mine);
+            }
+            .card .num {
+                font:
+                    600 13px ui-monospace,
+                    Consolas,
+                    monospace;
+                color: var(--muted);
+            }
+            .card .body {
+                display: flex;
+                flex-direction: column;
+            }
+            .card .body span {
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .note {
+                margin-top: 26px;
+                padding: 14px 16px;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                font-size: 13px;
+            }
+            code {
+                font-family: ui-monospace, Consolas, monospace;
+                background: #eef1f5;
+                padding: 1px 4px;
+                border-radius: 3px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <h1>MyTable lab</h1>
+            <p class="lede">
+                Every page is split in two: your <code>MyTable</code> on top, Tabulator below, both
+                fed the identical config object. Build the middle.
+            </p>
+
+            <a class="card" href="lessons/01-render/index.html">
+                <span class="num">01</span>
+                <span class="body">
+                    <strong>Render</strong>
+                    <span
+                        >Columns + rows on screen. No sorting, no formatting, no interaction.</span
+                    >
+                </span>
+            </a>
+            <a class="card" href="lessons/02-formatters/index.html">
+                <span class="num">02</span>
+                <span class="body">
+                    <strong>Formatters & column sizing</strong>
+                    <span
+                        >The same data, rendered through per-column formatters and width
+                        rules.</span
+                    >
+                </span>
+            </a>
+            <a class="card" href="lessons/03-sorting/index.html">
+                <span class="num">03</span>
+                <span class="body">
+                    <strong>Sorting</strong>
+                    <span
+                        >Click a header to sort. Toggle asc/desc/none, per-column sorter
+                        types.</span
+                    >
+                </span>
+            </a>
+            <a class="card" href="lessons/04-filtering/index.html">
+                <span class="num">04</span>
+                <span class="body">
+                    <strong>Filtering</strong>
+                    <span>Header filter inputs plus a programmatic filter API.</span>
+                </span>
+            </a>
+            <a class="card" href="lessons/05-editing/index.html">
+                <span class="num">05</span>
+                <span class="body">
+                    <strong>Editing</strong>
+                    <span
+                        >Editable cells: swap the cell for an input, validate, commit,
+                        repaint.</span
+                    >
+                </span>
+            </a>
+            <a class="card" href="lessons/06-events/index.html">
+                <span class="num">06</span>
+                <span class="body">
+                    <strong>Selection, events & row API</strong>
+                    <span>Row selection, an event bus, and adding/deleting rows at runtime.</span>
+                </span>
+            </a>
+            <a class="card" href="lessons/07-pagination/index.html">
+                <span class="num">07</span>
+                <span class="body">
+                    <strong>Pagination</strong>
+                    <span>Slice the dataset into pages and drive it from a footer control.</span>
+                </span>
+            </a>
+            <a class="card" href="lessons/08-virtual-dom/index.html">
+                <span class="num">08</span>
+                <span class="body">
+                    <strong>Virtual DOM (10 000 rows)</strong>
+                    <span>Render only what fits on screen and keep scrolling smooth.</span>
+                </span>
+            </a>
+
+            <a class="card" href="lessons/09-01-finale/index.html">
+                <span class="num">09-01</span>
+                <span class="body">
+                    <strong>Finale</strong>
+                    <span>The finale: everything all together: Pagination.</span>
+                </span>
+            </a>
+
+            <a class="card" href="lessons/09-02-finale/index.html">
+                <span class="num">09-02</span>
+                <span class="body">
+                <strong>Finale</strong>
+                <span>The finale: everything all together: Virtual DOM.</span>
+                </span>
+            </a>
+
+            <div class="note">
+                Write your library in <code>src/mytable.js</code> (and
+                <code>src/mytable.css</code>). It must expose <code>window.MyTable</code> and be
+                constructible as <code>new MyTable("#mine", config)</code>. Nothing else on the page
+                implements table logic.
+            </div>
+        </div>
+    </body>
+</html>

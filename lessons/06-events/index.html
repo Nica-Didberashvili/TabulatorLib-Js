@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyTable lab &middot; 06 - Selection, events & row API</title>
+
+<!-- reference library: Tabulator (never edit this, it is the answer key) -->
+<link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css">
+<!-- your library -->
+<link rel="stylesheet" href="../../src/mytable.css">
+<link rel="stylesheet" href="../../shared/lesson.css">
+</head>
+<body>
+
+<header class="lesson-head">
+  <h1>06 - Selection, events & row API</h1>
+  <p>Row selection, an event bus, and adding/deleting rows at runtime.</p>
+  <a href="../../index.html">&larr; all lessons</a>
+</header>
+
+<details class="lesson-brief">
+  <summary>What you have to build in this lesson</summary>
+  <ul>
+        <li>selectableRows -> click toggles a row, selected rows get a class</li>
+        <li>an event bus: table.on('rowClick' | 'rowSelectionChanged' | 'dataChanged', cb)</li>
+        <li>addRow(row, true) prepends, deleteRow(id) removes by index field</li>
+        <li>getSelectedData() returning the underlying records</li>
+  </ul>
+</details>
+
+    <div class="lesson-controls">
+      <button data-act="add">Add row on top</button>
+      <button data-act="del">Delete selected</button>
+      <button data-act="count">Log selection</button>
+    </div>
+
+<main class="split">
+  <section class="pane pane--mine">
+    <div class="pane-label">Yours &middot; new MyTable()</div>
+    <div class="pane-body"><div id="mine"></div></div>
+  </section>
+
+  <section class="pane pane--theirs">
+    <div class="pane-label">Reference &middot; new Tabulator()</div>
+    <div class="pane-body"><div id="theirs"></div></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../src/mytable.js"></script>
+<script>
+  /* ---------------------------------------------------------------
+     ONE config object. Both libraries get exactly this - nothing else.
+     --------------------------------------------------------------- */
+  const config = {
+    data: DATA.small,
+    layout: "fitColumns",
+
+    index: "id",
+    //   ^ which field uniquely identifies a row. Everything that addresses a
+    //     row by value uses it: deleteRow(5) means "the row whose id is 5".
+    //     Defaults to "id"; set it when your key is named something else.
+
+    selectableRows: true,
+    //   ^ clicking a row toggles selection. Can also be a NUMBER to cap how
+    //     many rows may be selected at once (1 = radio-button behaviour),
+    //     or false to switch selection off.
+
+    columns: [
+      { title: "#",      field: "id",    width: 80 },
+      { title: "Name",   field: "name",  widthGrow: 2 },
+      { title: "Age",    field: "age",   width: 100, hozAlign: "right" },
+      { title: "Colour", field: "color", width: 140 },
+    ],
+
+    // The buttons above call the same methods on both tables:
+    //   addRow(row, true)   true = insert at the TOP, false/omitted = bottom
+    //   deleteRow(id)       addressed by the index option above
+    //   getSelectedData()   the underlying row objects, in selection order
+    //
+    // Events are subscribed to after construction, not in this config:
+    //   tabTable.on("rowClick", (e, row) => ...)
+    //   tabTable.on("rowSelectionChanged", (data, rows) => ...)
+    // Open the console: the callbacks below log on every click.
+  };
+
+  // 1. your library
+  const myTable = mine(() => new MyTable("#mine", config));
+
+  // 2. the reference implementation
+  const tabTable = new Tabulator("#theirs", config);
+
+  // Events are wired up AFTER construction, identically on both tables.
+  tabTable.on("rowClick", (e, row) => console.log("tabulator rowClick", row.getData()));
+  tabTable.on("rowSelectionChanged", (data) => console.log("tabulator selection", data));
+  if (myTable) {
+    myTable.on("rowClick", (row) => console.log("mine rowClick", row));
+    myTable.on("rowSelectionChanged", (data) => console.log("mine selection", data));
+  }
+
+    // the buttons above drive BOTH tables with the same calls
+    document.querySelector(".lesson-controls").addEventListener("click", (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      switch (act) {
+        case "add":
+          if (myTable) { try { myTable.addRow({ id: Date.now(), name: "New Person", age: 30, color: "blue" }, true); } catch (err) { console.error(err); } }
+          tabTable.addRow({ id: Date.now(), name: "New Person", age: 30, color: "blue" }, true);
+          break;
+        case "del":
+          if (myTable) { try { myTable.getSelectedData().forEach((r) => myTable.deleteRow(r.id)); } catch (err) { console.error(err); } }
+          tabTable.getSelectedData().forEach((r) => tabTable.deleteRow(r.id));
+          break;
+        case "count":
+          if (myTable) { try { console.log("mine:", myTable.getSelectedData()); } catch (err) { console.error(err); } }
+          console.log("tabulator:", tabTable.getSelectedData());
+          break;
+      }
+    });
+</script>
+
+</body>
+</html>
