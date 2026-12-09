@@ -1,0 +1,2 @@
+# Exclude the huge HTML lab from GitHub's language stats
+index.html linguist-detectable=false
